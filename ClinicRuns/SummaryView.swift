@@ -55,12 +55,17 @@ struct SummaryView: View {
                             .foregroundStyle(.white).background(Brand.strava, in: Rectangle())
                     }
                 } else {
-                    Button { Task { await post() } } label: {
-                        HStack { if posting { ProgressView().tint(.white) }; Text(posting ? "Posting" : "Post to Strava").font(.headline) }
+                    Button { Task { await addToWatch() } } label: {
+                        HStack { if posting { ProgressView().tint(.white) }; Text(posting ? "Working" : "Add to my watch run on Strava").font(.headline) }
                             .frame(maxWidth: .infinity).padding(.vertical, 14).foregroundStyle(.white).background(Brand.strava, in: Rectangle())
                     }
+                    .disabled(posting)
+                    Text("Sync your watch first. This writes the clinics onto the run your watch recorded.")
+                        .font(.footnote).foregroundStyle(Brand.muted)
+                    Button { Task { await post() } } label: {
+                        Text("No watch? Post the phone's recording instead").font(.footnote.weight(.semibold)).underline()
+                    }
                     .disabled(posting || session.points.count < 2)
-                    .opacity(session.points.count < 2 ? 0.4 : 1)
                 }
                 if !message.isEmpty { Text(message).font(.footnote).foregroundStyle(Brand.muted) }
 
@@ -77,7 +82,20 @@ struct SummaryView: View {
         .preferredColorScheme(.light)
         .onAppear {
             activityID = store.sessions.first { $0.id == session.id }?.stravaActivityID
-            if session.points.count < 2 { message = "No GPS track was recorded, so there is nothing to post." }
+        }
+    }
+
+    private func addToWatch() async {
+        guard strava.connected else { message = "Connect Strava in Settings (the gear on the first screen), then come back here."; return }
+        posting = true
+        defer { posting = false }
+        do {
+            let id = try await strava.addToWatchRun(session, name: title, description: caption)
+            activityID = id
+            if let index = store.sessions.firstIndex(where: { $0.id == session.id }) { store.sessions[index].stravaActivityID = id }
+            message = "Added to your watch run on Strava."
+        } catch {
+            message = error.localizedDescription
         }
     }
 

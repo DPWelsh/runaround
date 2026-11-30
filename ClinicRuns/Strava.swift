@@ -5,12 +5,13 @@ import Security
 import UIKit
 
 enum StravaError: LocalizedError {
-    case notSetUp, cancelled, refused(String)
+    case notSetUp, cancelled, refused(String), noWatchRun
     var errorDescription: String? {
         switch self {
         case .notSetUp: "Add your Strava keys in Settings first."
         case .cancelled: "Strava sign-in was cancelled."
         case .refused(let why): "Strava said no: \(why)"
+        case .noWatchRun: "Your watch run is not on Strava yet. Sync the watch, wait a minute, then try again."
         }
     }
 }
@@ -43,7 +44,7 @@ final class Strava: NSObject, ASWebAuthenticationPresentationContextProviding {
             .init(name: "redirect_uri", value: "clinicruns://localhost"),
             .init(name: "response_type", value: "code"),
             .init(name: "approval_prompt", value: "auto"),
-            .init(name: "scope", value: "activity:write,read"),
+            .init(name: "scope", value: "activity:write,activity:read_all"),
         ]
         let callback: URL = try await withCheckedThrowingContinuation { done in
             let session = ASWebAuthenticationSession(url: parts.url!, callbackURLScheme: "clinicruns") { url, _ in
@@ -66,7 +67,41 @@ final class Strava: NSObject, ASWebAuthenticationPresentationContextProviding {
         athlete = ""
     }
 
-    /// Posts the run. Returns the Strava activity number once Strava has processed it.
+    /// Finds the run your watch recorded for this session and writes the clinic summary onto it.
+    /// Returns that run's Strava activity number.
+    func addToWatchRun(_ session: RunSession, name: String, description: String) async throws -> Int {
+        let token = try await accessToken()
+        let end = session.endedAt ?? Date()
+        var parts = URLComponents(string: "https://www.strava.com/api/v3/athlete/activities")!
+        parts.queryItems = [
+            .init(name: "after", value: String(Int(session.startedAt.timeIntervalSince1970) - 1800)),
+            .init(name: "before", value: String(Int(end.timeIntervalSince1970) + 1800)),
+            .init(name: "per_page", value: "30"),
+        ]
+        var list = URLRequest(url: parts.url!)
+        list.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        let (data, response) = try await URLSession.shared.data(for: list)
+        if let http = response as? HTTPURLResponse, http.statusCode >= 400 { throw StravaError.refused("error \(http.statusCode)") }
+        let runs = (try? JSONSerialization.jsonObject(with: data)) as? [[String: Any]] ?? []
+        let stamp = ISO8601DateFormatter()
+        // The watch run is the one whose time overlaps this session the most.
+        var best: (id: Int, overlap: TimeInterval)?
+        for run in runs {
+            guard let id = run["id"] as? Int, let text = run["start_date"] as? String, let began = stamp.date(from: text) else { continue }
+            let finished = began.addingTimeInterval(run["elapsed_time"] as? TimeInterval ?? 0)
+            let overlap = min(finished, end).timeIntervalSince(max(began, session.startedAt))
+            if overlap > 0, overlap > (best?.overlap ?? 0) { best = (id, overlap) }
+        }
+        guard let best else { throw StravaError.noWatchRun }
+        var update = URLRequest(url: URL(string: "https://www.strava.com/api/v3/activities/\(best.id)")!)
+        update.httpMethod = "PUT"
+        update.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+        update.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        _ = try await send(update, body: try JSONSerialization.data(withJSONObject: ["name": name, "description": description]))
+        return best.id
+    }
+
+    /// Posts the phone's own recording as a new run. Use only when no watch recorded it. Returns the Strava activity number once Strava has processed it.
     func post(_ session: RunSession, name: String, description: String) async throws -> Int? {
         let token = try await accessToken()
         let boundary = "clinicruns-\(UUID().uuidString)"
