@@ -1,0 +1,43 @@
+name: ClinicRuns
+options:
+  bundleIdPrefix: ai.routiq
+  deploymentTarget:
+    iOS: "17.0"
+targets:
+  ClinicRuns:
+    type: application
+    platform: iOS
+    sources: [ClinicRuns]
+    configFiles:
+      Debug: Config.xcconfig
+      Release: Config.xcconfig
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ai.routiq.clinicruns
+        MARKETING_VERSION: "0.1"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Clinic Runs
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Clinic Runs uses your location to record your run and show the next clinic.
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: Clinic Runs keeps recording your run while the screen is off.
+    info:
+      path: ClinicRuns/Info.plist
+      properties:
+        UIBackgroundModes: [location]
+        CFBundleURLTypes:
+          - CFBundleURLSchemes: [clinicruns]
+        UILaunchScreen: {}
+        ITSAppUsesNonExemptEncryption: false
+        UIAppFonts: [Scanline-Black.ttf, Scanline-Medium.ttf]
+        CFBundleShortVersionString: "0.1"
+        CFBundleVersion: "1"
+        CFBundleDisplayName: Clinic Runs
+        NSLocationWhenInUseUsageDescription: Clinic Runs uses your location to record your run and show the next clinic.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Clinic Runs keeps recording your run while the screen is off.
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

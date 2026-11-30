@@ -1,0 +1,137 @@
+[
+ {
+  "id": "run-1",
+  "number": 1,
+  "title": "Sample loop: city",
+  "blurb": "Made-up clinics around Hyde Park, to show how a run looks.",
+  "loopKm": 3.0,
+  "stops": [
+   {
+    "id": "sample-1",
+    "n": 1,
+    "name": "Example Physio",
+    "kind": "Physio",
+    "systems": [
+     "Cliniko"
+    ],
+    "address": "1 Example St, Sydney",
+    "routeAddress": "1 Example St, Sydney NSW 2000",
+    "phone": "",
+    "person": "Sam Example",
+    "hook": "Open six days a week",
+    "pastNote": "",
+    "bookingLink": "",
+    "isNew": false,
+    "lat": -33.8708,
+    "lon": 151.211
+   },
+   {
+    "id": "sample-2",
+    "n": 2,
+    "name": "Sample Podiatry",
+    "kind": "Podiatry",
+    "systems": [
+     "PracSuite"
+    ],
+    "address": "2 Sample Ave, Sydney",
+    "routeAddress": "2 Sample Ave, Sydney NSW 2000",
+    "phone": "",
+    "person": "",
+    "hook": "",
+    "pastNote": "",
+    "bookingLink": "",
+    "isNew": false,
+    "lat": -33.8731,
+    "lon": 151.2126
+   },
+   {
+    "id": "sample-3",
+    "n": 3,
+    "name": "Demo Chiropractic",
+    "kind": "Chiropractic",
+    "systems": [
+     "Cliniko"
+    ],
+    "address": "3 Demo Ln, Sydney",
+    "routeAddress": "3 Demo Ln, Sydney NSW 2000",
+    "phone": "",
+    "person": "",
+    "hook": "",
+    "pastNote": "",
+    "bookingLink": "",
+    "isNew": false,
+    "lat": -33.8752,
+    "lon": 151.2099
+   }
+  ],
+  "extras": [
+   {
+    "id": "sample-4",
+    "n": null,
+    "name": "Placeholder Skin Clinic",
+    "kind": "Skin and cosmetic",
+    "systems": [
+     "Timely"
+    ],
+    "address": "4 Placeholder Rd, Sydney",
+    "routeAddress": "4 Placeholder Rd, Sydney NSW 2000",
+    "phone": "",
+    "person": "",
+    "hook": "",
+    "pastNote": "",
+    "bookingLink": "",
+    "isNew": false,
+    "lat": -33.8739,
+    "lon": 151.2085
+   }
+  ]
+ },
+ {
+  "id": "run-2",
+  "number": 2,
+  "title": "Sample loop: harbour",
+  "blurb": "Made-up clinics near Circular Quay.",
+  "loopKm": 2.5,
+  "stops": [
+   {
+    "id": "sample-5",
+    "n": 1,
+    "name": "Harbour Example Massage",
+    "kind": "Massage",
+    "systems": [
+     "Cliniko"
+    ],
+    "address": "5 Example Quay, Sydney",
+    "routeAddress": "5 Example Quay, Sydney NSW 2000",
+    "phone": "",
+    "person": "",
+    "hook": "",
+    "pastNote": "",
+    "bookingLink": "",
+    "isNew": false,
+    "lat": -33.8612,
+    "lon": 151.2105
+   },
+   {
+    "id": "sample-6",
+    "n": 2,
+    "name": "Quay Sample Osteo",
+    "kind": "Osteopathy",
+    "systems": [
+     "PracSuite"
+    ],
+    "address": "6 Sample Wharf, Sydney",
+    "routeAddress": "6 Sample Wharf, Sydney NSW 2000",
+    "phone": "",
+    "person": "",
+    "hook": "",
+    "pastNote": "",
+    "bookingLink": "",
+    "isNew": false,
+    "lat": -33.8601,
+    "lon": 151.2085
+   }
+  ],
+  "extras": []
+ }
+]

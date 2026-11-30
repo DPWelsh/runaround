@@ -1,0 +1,11 @@
+*.xcodeproj
+build/
+DerivedData/
+.DS_Store
+xcuserdata/
+# Private: your own clinic list, your Apple team, and font files you may not be allowed to share
+ClinicRuns/runs.local.json
+Local.xcconfig
+ClinicRuns/Fonts/
+ClinicRuns/Info.plist
+*.p8
