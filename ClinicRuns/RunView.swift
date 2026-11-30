@@ -5,12 +5,15 @@ import SwiftUI
 struct RunView: View {
     @Environment(AppStore.self) private var store
     @Environment(Recorder.self) private var recorder
+    @Environment(\.openURL) private var openURL
     let plan: RunPlan
     @State private var camera: MapCameraPosition = .automatic
     @State private var picked: Stop?
     @State private var finished: RunSession?
     @State private var confirmFinish = false
 
+    /// The next unticked doors, in run order. Google Maps takes about nine stops in one route.
+    private var nextDoors: [Stop] { Array(plan.stops.filter { store.visits[$0.id] == nil }.prefix(9)) }
     private var running: Bool { store.active?.planID == plan.id }
     private var otherRunActive: Bool { store.active != nil && !running }
 
@@ -101,6 +104,14 @@ struct RunView: View {
             }
             .disabled(otherRunActive || recorder.denied)
             .opacity(otherRunActive ? 0.4 : 1)
+            if !nextDoors.isEmpty {
+                Button { if let url = directionsURL(to: nextDoors) { openURL(url) } } label: {
+                    Label(nextDoors.count == 1 ? "Navigate to the next door" : "Navigate the next \(nextDoors.count) doors",
+                          systemImage: "arrow.triangle.turn.up.right.diamond.fill")
+                        .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity).padding(.vertical, 13)
+                        .foregroundStyle(Brand.ink).overlay(Rectangle().strokeBorder(Brand.ink))
+                }
+            }
             if otherRunActive {
                 Text("Another run is being recorded. Finish it first.").font(.footnote).foregroundStyle(Brand.muted)
             }

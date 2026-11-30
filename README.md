@@ -10,6 +10,7 @@ Built for running between allied-health clinics for [Routiq](https://routiq.ai),
 - **Record:** tracks the run with the phone's GPS, including with the screen off.
 - **Tick off:** at each door, one tap for how it went (met the owner, left a card, come back, not interested, closed) plus a note.
 - **Strava:** record the run on your watch as usual. When you finish, the app finds that run on your Strava and writes the doors onto it. With no watch, it can post the phone's own recording instead.
+- **Directions:** opens Google Maps (or Apple Maps) with walking directions to a door, or through your next nine doors in order.
 - **Door log:** share the list of visits as text.
 
 Everything stays on the phone. There is no server.

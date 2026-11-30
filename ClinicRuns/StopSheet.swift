@@ -24,8 +24,7 @@ struct StopSheet: View {
 
                 HStack(spacing: 10) {
                     LinkPill(title: "Directions", symbol: "arrow.triangle.turn.up.right.diamond.fill") {
-                        let query = stop.routeAddress.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? ""
-                        if let url = URL(string: "http://maps.apple.com/?daddr=\(query)&dirflg=w") { openURL(url) }
+                        if let url = directionsURL(to: [stop]) { openURL(url) }
                     }
                     if !stop.phone.isEmpty {
                         LinkPill(title: "Call", symbol: "phone.fill") {

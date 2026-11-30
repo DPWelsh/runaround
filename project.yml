@@ -34,6 +34,7 @@ targets:
           - CFBundleURLSchemes: [clinicruns]
         UILaunchScreen: {}
         ITSAppUsesNonExemptEncryption: false
+        LSApplicationQueriesSchemes: [comgooglemaps]
         UIAppFonts: [Scanline-Black.ttf, Scanline-Medium.ttf]
         CFBundleShortVersionString: "0.1"
         CFBundleVersion: "1"

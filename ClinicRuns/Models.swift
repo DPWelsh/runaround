@@ -2,6 +2,7 @@ import CoreLocation
 import Foundation
 import Observation
 import SwiftUI
+import UIKit
 
 struct RunPlan: Codable, Identifiable, Hashable {
     let id: String
@@ -142,6 +143,23 @@ enum Brand {
     static func black(_ size: CGFloat) -> Font { .custom("Scanline-Black", size: size) }
     /// Small spaced labels.
     static func label(_ size: CGFloat = 13) -> Font { .custom("Scanline-Medium", size: size) }
+}
+
+/// Walking directions through these doors, in order, from where you are now.
+/// Google Maps when it is installed, otherwise Apple Maps to the first door.
+func directionsURL(to stops: [Stop]) -> URL? {
+    guard let first = stops.first, let last = stops.last else { return nil }
+    let hasGoogle = URL(string: "comgooglemaps://").map { UIApplication.shared.canOpenURL($0) } ?? false
+    guard hasGoogle else { return URL(string: "http://maps.apple.com/?daddr=\(first.lat),\(first.lon)&dirflg=w") }
+    var parts = URLComponents(string: "https://www.google.com/maps/dir/")!
+    parts.queryItems = [
+        .init(name: "api", value: "1"),
+        .init(name: "travelmode", value: "walking"),
+        .init(name: "destination", value: "\(last.lat),\(last.lon)"),
+    ]
+    let between = stops.dropLast().map { "\($0.lat),\($0.lon)" }
+    if !between.isEmpty { parts.queryItems?.append(.init(name: "waypoints", value: between.joined(separator: "|"))) }
+    return parts.url
 }
 
 func formatKm(_ metres: Double) -> String { String(format: "%.2f km", metres / 1000) }
