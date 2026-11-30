@@ -1,4 +1,4 @@
-# Clinic Runs
+# Runaround
 
 A small iPhone app for door-to-door sales on foot. You run a loop, walk into each business on it, tick it off with how it went, and post the run to Strava.
 

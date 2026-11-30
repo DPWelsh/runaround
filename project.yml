@@ -21,11 +21,11 @@ targets:
         CODE_SIGN_STYLE: Automatic
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Clinic Runs
+        INFOPLIST_KEY_CFBundleDisplayName: Runaround
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
-        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Clinic Runs uses your location to record your run and show the next clinic.
-        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: Clinic Runs keeps recording your run while the screen is off.
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: Runaround uses your location to record your run and show the next clinic.
+        INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription: Runaround keeps recording your run while the screen is off.
     info:
       path: ClinicRuns/Info.plist
       properties:
@@ -37,7 +37,7 @@ targets:
         UIAppFonts: [Scanline-Black.ttf, Scanline-Medium.ttf]
         CFBundleShortVersionString: "0.1"
         CFBundleVersion: "1"
-        CFBundleDisplayName: Clinic Runs
-        NSLocationWhenInUseUsageDescription: Clinic Runs uses your location to record your run and show the next clinic.
-        NSLocationAlwaysAndWhenInUseUsageDescription: Clinic Runs keeps recording your run while the screen is off.
+        CFBundleDisplayName: Runaround
+        NSLocationWhenInUseUsageDescription: Runaround uses your location to record your run and show the next clinic.
+        NSLocationAlwaysAndWhenInUseUsageDescription: Runaround keeps recording your run while the screen is off.
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]

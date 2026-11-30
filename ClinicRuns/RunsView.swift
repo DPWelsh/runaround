@@ -11,7 +11,7 @@ struct RunsView: View {
                 VStack(alignment: .leading, spacing: 14) {
                     VStack(alignment: .leading, spacing: 6) {
                         Text("ROUTIQ / DOOR TO DOOR").font(Brand.label()).tracking(2).foregroundStyle(Brand.muted)
-                        Text("Clinic Runs").font(Brand.black(56))
+                        Text("Runaround").font(Brand.black(56))
                         Text("Run to the door. Walk in. Tick it off.")
                             .font(.subheadline).foregroundStyle(Brand.muted)
                     }

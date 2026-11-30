@@ -153,7 +153,7 @@ func gpx(_ session: RunSession, name: String) -> String {
     }.joined(separator: "\n")
     return """
     <?xml version="1.0" encoding="UTF-8"?>
-    <gpx version="1.1" creator="Clinic Runs" xmlns="http://www.topografix.com/GPX/1/1">
+    <gpx version="1.1" creator="Runaround" xmlns="http://www.topografix.com/GPX/1/1">
     <metadata><time>\(stamp.string(from: session.startedAt))</time></metadata>
     <trk><name>\(safe)</name><type>running</type><trkseg>
     \(points)

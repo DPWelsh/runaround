@@ -88,7 +88,7 @@ struct RunView: View {
                 Label("Every door on this run is ticked.", systemImage: "checkmark.seal.fill").foregroundStyle(Brand.ink)
             }
             if recorder.denied {
-                Text("Location is off for Clinic Runs. Turn it on in Settings to record the run.")
+                Text("Location is off for Runaround. Turn it on in Settings to record the run.")
                     .font(.footnote).foregroundStyle(Brand.accent)
             }
             Button {
