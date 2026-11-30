@@ -17,7 +17,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 12) {
                         Label(strava.connected ? "Strava connected\(strava.athlete.isEmpty ? "" : " as \(strava.athlete)")" : "Strava not connected",
                               systemImage: strava.connected ? "checkmark.seal.fill" : "link")
-                            .font(.headline).foregroundStyle(strava.connected ? Brand.ink : .white)
+                            .font(.headline).foregroundStyle(Brand.ink)
                         if strava.connected {
                             Button("Disconnect", role: .destructive) { strava.disconnect() }.font(.subheadline)
                         } else {
