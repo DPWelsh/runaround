@@ -29,7 +29,20 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
         manager.startUpdatingLocation()
     }
 
+    func pause() {
+        guard store?.active?.pausedAt == nil else { return }
+        store?.active?.pausedAt = Date()
+    }
+
+    func resume() {
+        guard let since = store?.active?.pausedAt else { return }
+        store?.active?.pausedSeconds = (store?.active?.pausedSeconds ?? 0) + Date().timeIntervalSince(since)
+        store?.active?.pausedAt = nil
+        last = nil // do not count the ground covered while paused
+    }
+
     func finish() -> RunSession? {
+        resume()
         manager.allowsBackgroundLocationUpdates = false
         guard var session = store?.active else { return nil }
         session.endedAt = Date()
@@ -46,7 +59,7 @@ final class Recorder: NSObject, CLLocationManagerDelegate {
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
         for fix in locations where fix.horizontalAccuracy >= 0 && fix.horizontalAccuracy <= 30 {
             here = fix
-            guard store?.active != nil else { continue }
+            guard let active = store?.active, !active.paused else { continue }
             if let last { store?.active?.metres += fix.distance(from: last) }
             last = fix
             store?.active?.points.append(TrackPoint(

@@ -81,8 +81,15 @@ struct RunSession: Codable, Identifiable, Hashable {
     var points: [TrackPoint] = []
     var metres: Double = 0
     var stravaActivityID: Int?
+    /// Optional so runs saved before pausing existed still load.
+    var pausedAt: Date?
+    var pausedSeconds: TimeInterval?
 
-    var seconds: TimeInterval { (endedAt ?? Date()).timeIntervalSince(startedAt) }
+    var paused: Bool { pausedAt != nil && endedAt == nil }
+    /// Moving time: the clock stops while the run is paused.
+    var seconds: TimeInterval {
+        (endedAt ?? pausedAt ?? Date()).timeIntervalSince(startedAt) - (pausedSeconds ?? 0)
+    }
 }
 
 /// Everything the app remembers, kept as two small files on the phone.

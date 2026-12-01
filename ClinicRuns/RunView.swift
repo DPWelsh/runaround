@@ -15,6 +15,8 @@ struct RunView: View {
     /// The next unticked doors, in run order. Google Maps takes about nine stops in one route.
     private var nextDoors: [Stop] { Array(plan.stops.filter { store.visits[$0.id] == nil }.prefix(9)) }
     private var running: Bool { store.active?.planID == plan.id }
+    private var paused: Bool { running && store.active?.paused == true }
+    private var followMe: MapCameraPosition { .userLocation(followsHeading: false, fallback: .automatic) }
     private var otherRunActive: Bool { store.active != nil && !running }
 
     var body: some View {
@@ -53,7 +55,7 @@ struct RunView: View {
 
     private var map: some View {
         Map(position: $camera) {
-            UserAnnotation()
+            UserAnnotation { MeDot() }
             ForEach(plan.stops) { stop in
                 Annotation(stop.name, coordinate: stop.coordinate) {
                     Button { picked = stop } label: { Pin(number: stop.n ?? 0, done: store.visits[stop.id] != nil) }
@@ -67,6 +69,15 @@ struct RunView: View {
         }
         .mapStyle(.standard(pointsOfInterest: .excludingAll))
         .mapControls { MapUserLocationButton() }
+        .overlay(alignment: .bottomTrailing) {
+            Button { withAnimation { camera = .automatic } } label: {
+                Text("Whole run").font(.footnote.weight(.semibold)).foregroundStyle(Brand.ink)
+                    .padding(.horizontal, 12).padding(.vertical, 9)
+                    .background(Brand.paper, in: Rectangle()).overlay(Rectangle().strokeBorder(Brand.rule))
+            }
+            .padding(10)
+        }
+        .onAppear { if running { camera = followMe } }
     }
 
     private var statusCard: some View {
@@ -74,7 +85,7 @@ struct RunView: View {
             if running {
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
                     HStack(spacing: 22) {
-                        Stat(label: "TIME", value: formatClock(store.active?.seconds ?? 0))
+                        Stat(label: paused ? "PAUSED" : "TIME", value: formatClock(store.active?.seconds ?? 0))
                         Stat(label: "DISTANCE", value: formatKm(store.active?.metres ?? 0))
                         Stat(label: "DOORS", value: "\(store.done(in: plan))/\(plan.stops.count)")
                     }
@@ -94,16 +105,25 @@ struct RunView: View {
                 Text("Location is off for Runaround. Turn it on in Settings to record the run.")
                     .font(.footnote).foregroundStyle(Brand.accent)
             }
-            Button {
-                if running { confirmFinish = true } else { recorder.start(plan: plan) }
-            } label: {
-                Label(running ? "FINISH RUN" : "START RUN", systemImage: running ? "stop.fill" : "play.fill")
-                    .font(Brand.black(24)).frame(maxWidth: .infinity).padding(.vertical, 14)
-                    .foregroundStyle(Brand.paper)
-                    .background(running ? Brand.accent : Brand.ink, in: Rectangle())
+            if running {
+                HStack(spacing: 10) {
+                    Button { if paused { recorder.resume() } else { recorder.pause() } } label: {
+                        bigLabel(paused ? "RESUME" : "PAUSE", icon: paused ? "play.fill" : "pause.fill")
+                            .foregroundStyle(Brand.paper).background(Brand.ink, in: Rectangle())
+                    }
+                    Button { confirmFinish = true } label: {
+                        bigLabel("FINISH", icon: "stop.fill")
+                            .foregroundStyle(Brand.paper).background(Brand.accent, in: Rectangle())
+                    }
+                }
+            } else {
+                Button { recorder.start(plan: plan); withAnimation { camera = followMe } } label: {
+                    bigLabel("START RUN", icon: "play.fill")
+                        .foregroundStyle(Brand.paper).background(Brand.ink, in: Rectangle())
+                }
+                .disabled(otherRunActive || recorder.denied)
+                .opacity(otherRunActive ? 0.4 : 1)
             }
-            .disabled(otherRunActive || recorder.denied)
-            .opacity(otherRunActive ? 0.4 : 1)
             if !nextDoors.isEmpty {
                 Button { if let url = directionsURL(to: nextDoors) { openURL(url) } } label: {
                     Label(nextDoors.count == 1 ? "Navigate to the next door" : "Navigate the next \(nextDoors.count) doors",
@@ -117,6 +137,11 @@ struct RunView: View {
             }
         }
         .padding(18).frame(maxWidth: .infinity, alignment: .leading).glass()
+    }
+
+    private func bigLabel(_ title: String, icon: String) -> some View {
+        Label(title, systemImage: icon).font(Brand.black(24)).lineLimit(1).minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity).padding(.vertical, 14)
     }
 
     private func distance(to stop: Stop) -> Double? { recorder.here.map { $0.distance(from: stop.location) } }
@@ -134,6 +159,18 @@ struct Stat: View {
             Text(label).font(Brand.label()).tracking(1.2).foregroundStyle(Brand.muted)
             Text(value).font(Brand.black(30))
         }
+    }
+}
+
+/// Where you are: red, ringed and bigger than the door pins so it never hides among them.
+struct MeDot: View {
+    var body: some View {
+        ZStack {
+            Circle().fill(Brand.accent.opacity(0.22)).frame(width: 44, height: 44)
+            Circle().fill(Brand.accent).frame(width: 18, height: 18)
+                .overlay(Circle().strokeBorder(Brand.paper, lineWidth: 3))
+        }
+        .accessibilityLabel("You are here")
     }
 }
 
